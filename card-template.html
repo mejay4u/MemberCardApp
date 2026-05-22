@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACH Health Plan — Member Card</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #e8eaf6 0%, #e3f2fd 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+    }
+
+    /* ── Page Header ─────────────────────────────── */
+    .page-header {
+      width: 100%;
+      max-width: 600px;
+      background: #1a237e;
+      border-radius: 16px;
+      padding: 20px 28px;
+      color: white;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .page-header h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px; }
+    .page-header p { font-size: 0.8rem; color: #90caf9; margin-top: 2px; }
+    .page-header .badge {
+      background: #FFD700;
+      color: #1a237e;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* ── Member Info Card ────────────────────────── */
+    .member-info-card {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .member-info-card .member-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1a237e;
+    }
+    .member-info-card .member-id {
+      font-size: 0.85rem;
+      color: #5c6bc0;
+      margin-top: 4px;
+    }
+    .member-info-card .member-plan {
+      background: #1a237e;
+      color: #FFD700;
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* ── Card Viewer ─────────────────────────────── */
+    .card-viewer-container {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .card-tabs {
+      display: flex;
+      background: #e8eaf6;
+      padding: 6px;
+      gap: 6px;
+    }
+    .card-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #5c6bc0;
+      border: none;
+      background: transparent;
+      transition: all 0.2s;
+    }
+    .card-tab.active {
+      background: #1a237e;
+      color: white;
+    }
+    .card-tab:hover:not(.active) { background: rgba(26,35,126,0.08); }
+
+    .card-display {
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      background: #f5f5f5;
+      min-height: 200px;
+      align-items: center;
+    }
+
+    .card-display svg {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    /* Hidden panel */
+    .card-panel { display: none; width: 100%; }
+    .card-panel.active { display: block; }
+
+    /* ── Action Buttons ───────────────────────────── */
+    .actions {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, box-shadow 0.2s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: #1565c0;
+      color: white;
+      box-shadow: 0 4px 14px rgba(21,101,192,0.35);
+    }
+    .btn-primary:hover { background: #0d47a1; }
+    .btn-secondary {
+      background: white;
+      color: #1565c0;
+      border: 2px solid #1565c0;
+    }
+    .btn-secondary:hover { background: #e3f2fd; }
+    .btn-download {
+      background: #2e7d32;
+      color: white;
+      box-shadow: 0 4px 14px rgba(46,125,50,0.3);
+      width: 100%;
+      flex: none;
+    }
+    .btn-download:hover { background: #1b5e20; }
+
+    /* ── Download Preview Section ─────────────────── */
+    #download-preview {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+      overflow: hidden;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .preview-header {
+      background: #1a237e;
+      color: white;
+      padding: 12px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .printable-area {
+      padding: 24px;
+      background: #fafafa;
+    }
+    .printable-area .card-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #5c6bc0;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .printable-area svg {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      display: block;
+    }
+    .cut-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: #90a4ae;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .cut-mark::before, .cut-mark::after {
+      content: '';
+      flex: 1;
+      height: 1.5px;
+      background: repeating-linear-gradient(
+        90deg, #90a4ae 0px, #90a4ae 8px, transparent 8px, transparent 14px
+      );
+    }
+
+    /* ── Skeleton Loader ──────────────────────────── */
+    .skeleton-wrap {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .skeleton-bone {
+      background: linear-gradient(90deg, #c5cae9 25%, #9fa8da 50%, #c5cae9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 8px;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    /* Banner skeleton */
+    .sk-banner {
+      background: white;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    .sk-banner-left { display: flex; flex-direction: column; gap: 8px; }
+    .sk-name  { width: 160px; height: 20px; }
+    .sk-id    { width: 110px; height: 13px; }
+    .sk-badge { width: 90px;  height: 32px; border-radius: 8px; }
+    /* Card skeleton */
+    .sk-card {
+      width: 100%;
+      aspect-ratio: 540 / 340;
+      background: #3949ab;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+    .sk-card-header {
+      position: absolute; top: 0; left: 0; right: 0; height: 22%;
+      background: rgba(0,0,0,0.2); animation: shimmer 1.4s infinite;
+      background-size: 200% 100%;
+      background-image: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.05) 75%);
+    }
+    .sk-card-accent {
+      position: absolute; top: 22%; left: 0; right: 0; height: 3px;
+      background: rgba(198,167,0,0.5);
+    }
+    .sk-card-photo {
+      position: absolute; right: 5%; top: 26%; width: 17%; height: 34%;
+      background: rgba(255,255,255,0.12); border-radius: 6px;
+    }
+    .sk-card-line {
+      position: absolute; left: 5%;
+      height: 10px; border-radius: 5px;
+      background: rgba(255,255,255,0.18);
+      animation: shimmer 1.4s infinite;
+      background-size: 200% 100%;
+      background-image: linear-gradient(90deg, rgba(255,255,255,0.12) 25%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0.12) 75%);
+    }
+    .sk-card-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 14%;
+      background: rgba(0,0,0,0.28);
+    }
+    /* Tab skeleton */
+    .sk-tabs {
+      background: #e8eaf6;
+      border-radius: 12px;
+      padding: 5px;
+      display: flex;
+      gap: 6px;
+    }
+    .sk-tab { flex: 1; height: 44px; border-radius: 10px; }
+    /* Button skeleton */
+    .sk-btn { width: 100%; height: 52px; border-radius: 12px; }
+
+    /* ── Error ────────────────────────────────────── */
+    .state-box {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    .error-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .error-msg { color: #c62828; font-size: 0.9rem; line-height: 1.5; }
+
+    /* ── Footer note ──────────────────────────────── */
+    .footer-note {
+      max-width: 600px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #9e9e9e;
+      line-height: 1.5;
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .page-header, .member-info-card, .card-viewer-container,
+      .actions, .footer-note { display: none !important; }
+      #download-preview { display: block !important; box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>&#9670; ACH Health Plan</h1>
+      <p>Member Card Portal</p>
+    </div>
+    <span class="badge">ONLINE</span>
+  </div>
+
+  <!-- Skeleton Loading State -->
+  <div class="skeleton-wrap" id="loading-state">
+    <!-- Banner skeleton -->
+    <div class="sk-banner">
+      <div class="sk-banner-left">
+        <div class="skeleton-bone sk-name"></div>
+        <div class="skeleton-bone sk-id"></div>
+      </div>
+      <div class="skeleton-bone sk-badge"></div>
+    </div>
+    <!-- Card skeleton -->
+    <div class="sk-card">
+      <div class="sk-card-header"></div>
+      <div class="sk-card-accent"></div>
+      <div class="sk-card-photo"></div>
+      <div class="sk-card-line" style="top:30%; width:30%"></div>
+      <div class="sk-card-line" style="top:38%; width:55%"></div>
+      <div class="sk-card-line" style="top:52%; width:28%"></div>
+      <div class="sk-card-line" style="top:60%; width:48%"></div>
+      <div class="sk-card-line" style="top:73%; width:24%"></div>
+      <div class="sk-card-line" style="top:81%; width:40%"></div>
+      <div class="sk-card-bottom"></div>
+    </div>
+    <!-- Tab + button skeletons -->
+    <div class="sk-tabs">
+      <div class="skeleton-bone sk-tab"></div>
+      <div class="skeleton-bone sk-tab"></div>
+    </div>
+    <div class="skeleton-bone sk-btn"></div>
+  </div>
+
+  <!-- Error State -->
+  <div class="state-box" id="error-state" style="display:none">
+    <div class="error-icon">&#9888;&#65039;</div>
+    <p class="error-msg" id="error-msg">
+      Could not load member card.<br/>
+      Make sure the mock server is running: <strong>node mock-server/server.js</strong>
+    </p>
+    <button class="btn btn-primary" style="margin-top:16px; max-width:160px;" onclick="loadMemberCard()">
+      &#8635; Retry
+    </button>
+  </div>
+
+  <!-- Member Info Card -->
+  <div class="member-info-card" id="member-info" style="display:none">
+    <div>
+      <div class="member-name" id="member-name">—</div>
+      <div class="member-id" id="member-id">ID: —</div>
+    </div>
+    <span class="member-plan" id="member-plan">—</span>
+  </div>
+
+  <!-- Card Viewer -->
+  <div class="card-viewer-container" id="card-viewer" style="display:none">
+    <div class="card-tabs">
+      <button class="card-tab active" id="tab-front" onclick="showCard('front')">
+        &#128203; View ID Card
+      </button>
+      <button class="card-tab" id="tab-back" onclick="showCard('back')">
+        &#128260; View Back
+      </button>
+    </div>
+    <div class="card-display">
+      <div class="card-panel active" id="panel-front"></div>
+      <div class="card-panel" id="panel-back"></div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="actions" id="actions" style="display:none">
+    <button class="btn btn-secondary" onclick="showCard('front')">&#128203; View ID Card</button>
+    <button class="btn btn-secondary" onclick="showCard('back')">&#128260; View Back</button>
+    <button class="btn btn-download" onclick="toggleDownloadPreview()">&#11015; Download Both Cards</button>
+  </div>
+
+  <!-- Download Preview -->
+  <div id="download-preview">
+    <div class="preview-header">&#128444; Download Preview — Front &amp; Back with Cut Mark</div>
+    <div class="printable-area" id="printable-area">
+      <p class="card-label">FRONT — ACH MEMBER CARD</p>
+      <div id="preview-front"></div>
+
+      <div class="cut-mark">&#9988; CUT HERE</div>
+
+      <p class="card-label">BACK — ACH MEMBER CARD</p>
+      <div id="preview-back"></div>
+    </div>
+
+    <div style="padding: 16px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #eee;">
+      <!-- Primary export actions -->
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-primary" style="flex:1" onclick="downloadAsImage(event)">&#11015; Save as Image</button>
+        <button class="btn btn-download" style="flex:1" onclick="downloadAsPDF(event)">&#128462; Export PDF</button>
+      </div>
+      <!-- Secondary actions -->
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-secondary" style="flex:1" onclick="window.print()">&#128424; Print</button>
+        <button class="btn btn-secondary" style="flex:1" onclick="toggleDownloadPreview()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note" id="footer-note" style="display:none">
+    This card is for identification purposes only. ACH Health Plan &copy; 2024.
+    Protect this card like a credit card &mdash; do not share your Member ID.
+  </p>
+
+  <!-- Libraries for image + PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const API_BASE = 'http://localhost:3001';
+    let cardData = null;
+
+    // ── Load member card from mock API ──────────────────────────────────────
+    async function loadMemberCard() {
+      showState('loading');
+      try {
+        const res = await fetch(`${API_BASE}/api/member-card`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        cardData = await res.json();
+        renderCard(cardData);
+        showState('loaded');
+      } catch (err) {
+        document.getElementById('error-msg').innerHTML =
+          `Could not reach mock server at <strong>${API_BASE}</strong>.<br/>
+           Run: <code>cd mock-server &amp;&amp; node server.js</code>`;
+        showState('error');
+      }
+    }
+
+    // ── Decode base64 SVG ───────────────────────────────────────────────────
+    function decodeBase64(b64) {
+      return atob(b64);
+    }
+
+    // ── Render SVG into DOM elements ────────────────────────────────────────
+    function renderCard(data) {
+      // Member info banner
+      document.getElementById('member-name').textContent = data.member.name;
+      document.getElementById('member-id').textContent = `ID: ${data.member.memberId}`;
+      document.getElementById('member-plan').textContent = data.member.plan;
+
+      // Decode base64 SVG strings
+      const frontSVG = decodeBase64(data.frontImage);
+      const backSVG  = decodeBase64(data.backImage);
+
+      // Card viewer panels
+      document.getElementById('panel-front').innerHTML = frontSVG;
+      document.getElementById('panel-back').innerHTML  = backSVG;
+
+      // Download preview panels
+      document.getElementById('preview-front').innerHTML = frontSVG;
+      document.getElementById('preview-back').innerHTML  = backSVG;
+    }
+
+    // ── Tab switching ───────────────────────────────────────────────────────
+    function showCard(side) {
+      ['front', 'back'].forEach(s => {
+        document.getElementById(`panel-${s}`).classList.toggle('active', s === side);
+        document.getElementById(`tab-${s}`).classList.toggle('active', s === side);
+      });
+    }
+
+    // ── Toggle download preview ─────────────────────────────────────────────
+    function toggleDownloadPreview() {
+      const el = document.getElementById('download-preview');
+      const isVisible = el.style.display === 'block';
+      el.style.display = isVisible ? 'none' : 'block';
+      if (!isVisible) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Shared: capture printable-area to canvas ────────────────────────────
+    async function captureArea() {
+      return html2canvas(document.getElementById('printable-area'), {
+        scale: 2,
+        backgroundColor: '#fafafa',
+        useCORS: true,
+        logging: false,
+      });
+    }
+
+    // ── Download both cards as PNG ──────────────────────────────────────────
+    async function downloadAsImage(ev) {
+      const btn = ev.currentTarget;
+      const original = btn.textContent;
+      btn.textContent = 'Generating…';
+      btn.disabled = true;
+      try {
+        const canvas = await captureArea();
+        const link = document.createElement('a');
+        link.download = `ACH-MemberCard-${cardData.member.memberId}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('Could not generate image. Try the Print option instead.');
+        console.error(err);
+      } finally {
+        btn.textContent = original;
+        btn.disabled = false;
+      }
+    }
+
+    // ── Export both cards as PDF with cut mark ──────────────────────────────
+    async function downloadAsPDF(ev) {
+      const btn = ev.currentTarget;
+      const original = btn.textContent;
+      btn.textContent = 'Generating PDF…';
+      btn.disabled = true;
+      try {
+        const canvas = await captureArea();
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        const pageW  = pdf.internal.pageSize.getWidth();   // 210 mm
+        const pageH  = pdf.internal.pageSize.getHeight();  // 297 mm
+        const margin = 12; // mm
+        const imgW   = pageW - margin * 2;
+        const imgH   = (canvas.height * imgW) / canvas.width;
+
+        // Add title
+        pdf.setFontSize(13);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setTextColor(26, 35, 126);
+        pdf.text('ACH HEALTH PLAN — MEMBER CARD', pageW / 2, margin, { align: 'center' });
+
+        // Sub-line
+        const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        pdf.setFontSize(8);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(120, 120, 120);
+        pdf.text(
+          `Generated ${date}  ·  ${cardData.member.name}  ·  ${cardData.member.memberId}`,
+          pageW / 2,
+          margin + 6,
+          { align: 'center' },
+        );
+
+        // Card image
+        const imgY = margin + 12;
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, imgY, imgW, imgH);
+
+        // Footer note
+        const footerY = Math.min(imgY + imgH + 8, pageH - 10);
+        pdf.setFontSize(7);
+        pdf.setTextColor(180, 180, 180);
+        pdf.text(
+          `This card is for identification purposes only.  Valid Through: ${cardData.member.validThrough}  ·  ACH Health Plan © ${new Date().getFullYear()}`,
+          pageW / 2,
+          footerY,
+          { align: 'center' },
+        );
+
+        pdf.save(`ACH-MemberCard-${cardData.member.memberId}.pdf`);
+      } catch (err) {
+        alert('Could not generate PDF. Try the Print option instead.');
+        console.error(err);
+      } finally {
+        btn.textContent = original;
+        btn.disabled = false;
+      }
+    }
+
+    // ── UI state helper ─────────────────────────────────────────────────────
+    function showState(state) {
+      document.getElementById('loading-state').style.display = state === 'loading' ? 'block' : 'none';
+      document.getElementById('error-state').style.display   = state === 'error'   ? 'block' : 'none';
+      document.getElementById('member-info').style.display   = state === 'loaded'  ? 'flex'  : 'none';
+      document.getElementById('card-viewer').style.display   = state === 'loaded'  ? 'block' : 'none';
+      document.getElementById('actions').style.display       = state === 'loaded'  ? 'flex'  : 'none';
+      document.getElementById('footer-note').style.display   = state === 'loaded'  ? 'block' : 'none';
+    }
+
+    // ── Boot ────────────────────────────────────────────────────────────────
+    loadMemberCard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "MediCover Member Card",
+    "slug": "medicover-member-card",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow MediCover Member Card to save card images to your photo library."
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.medicover.membercard",
+      "adaptiveIcon": {
+        "backgroundColor": "#1a237e"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.medicover.membercard",
+      "infoPlist": {
+        "NSPhotoLibraryAddUsageDescription": "MediCover Member Card needs access to save your ID card images."
+      }
+    }
+  }
+}
